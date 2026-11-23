@@ -20324,6 +20324,222 @@ return array (
     'day' => 'int',
     'year' => 'int',
   ),
+  'grpc\\call::__construct' => 
+  array (
+    0 => 'void',
+    -2 => 'none',
+    'channel' => 'mixed',
+    'method' => 'mixed',
+    'deadline' => 'mixed',
+    'host_override=' => 'mixed',
+  ),
+  'grpc\\call::cancel' => 
+  array (
+    0 => 'mixed',
+    -2 => 'none',
+  ),
+  'grpc\\call::getpeer' => 
+  array (
+    0 => 'mixed',
+    -2 => 'none',
+  ),
+  'grpc\\call::setcredentials' => 
+  array (
+    0 => 'mixed',
+    -2 => 'none',
+    'credentials' => 'mixed',
+  ),
+  'grpc\\call::startbatch' => 
+  array (
+    0 => 'mixed',
+    -2 => 'none',
+    'ops' => 'mixed',
+  ),
+  'grpc\\callcredentials::createcomposite' => 
+  array (
+    0 => 'mixed',
+    -2 => 'none',
+    'creds1' => 'mixed',
+    'creds2' => 'mixed',
+  ),
+  'grpc\\callcredentials::createfromplugin' => 
+  array (
+    0 => 'mixed',
+    -2 => 'none',
+    'callback' => 'mixed',
+  ),
+  'grpc\\channel::__construct' => 
+  array (
+    0 => 'void',
+    -2 => 'none',
+    'target' => 'mixed',
+    'args' => 'mixed',
+  ),
+  'grpc\\channel::close' => 
+  array (
+    0 => 'mixed',
+    -2 => 'none',
+  ),
+  'grpc\\channel::getconnectivitystate' => 
+  array (
+    0 => 'mixed',
+    -2 => 'none',
+    'try_to_connect=' => 'mixed',
+  ),
+  'grpc\\channel::gettarget' => 
+  array (
+    0 => 'mixed',
+    -2 => 'none',
+  ),
+  'grpc\\channel::watchconnectivitystate' => 
+  array (
+    0 => 'mixed',
+    -2 => 'none',
+    'last_state' => 'mixed',
+    'deadline' => 'mixed',
+  ),
+  'grpc\\channelcredentials::createcomposite' => 
+  array (
+    0 => 'mixed',
+    -2 => 'none',
+    'channel_creds' => 'mixed',
+    'call_creds' => 'mixed',
+  ),
+  'grpc\\channelcredentials::createdefault' => 
+  array (
+    0 => 'mixed',
+    -2 => 'none',
+  ),
+  'grpc\\channelcredentials::createinsecure' => 
+  array (
+    0 => 'mixed',
+    -2 => 'none',
+  ),
+  'grpc\\channelcredentials::createssl' => 
+  array (
+    0 => 'mixed',
+    -2 => 'none',
+    'pem_root_certs=' => 'mixed',
+    'pem_private_key=' => 'mixed',
+    'pem_cert_chain=' => 'mixed',
+  ),
+  'grpc\\channelcredentials::createxds' => 
+  array (
+    0 => 'mixed',
+    -2 => 'none',
+    'fallback_creds' => 'Grpc\\ChannelCredentials|null',
+  ),
+  'grpc\\channelcredentials::invalidatedefaultrootspem' => 
+  array (
+    0 => 'mixed',
+    -2 => 'none',
+  ),
+  'grpc\\channelcredentials::isdefaultrootspemset' => 
+  array (
+    0 => 'mixed',
+    -2 => 'none',
+  ),
+  'grpc\\channelcredentials::setdefaultrootspem' => 
+  array (
+    0 => 'mixed',
+    -2 => 'none',
+    'pem_roots' => 'mixed',
+  ),
+  'grpc\\server::__construct' => 
+  array (
+    0 => 'void',
+    -2 => 'none',
+    'args=' => 'mixed',
+  ),
+  'grpc\\server::addhttp2port' => 
+  array (
+    0 => 'mixed',
+    -2 => 'none',
+    'addr' => 'mixed',
+  ),
+  'grpc\\server::addsecurehttp2port' => 
+  array (
+    0 => 'mixed',
+    -2 => 'none',
+    'addr' => 'mixed',
+    'server_creds' => 'mixed',
+  ),
+  'grpc\\server::requestcall' => 
+  array (
+    0 => 'mixed',
+    -2 => 'none',
+  ),
+  'grpc\\server::start' => 
+  array (
+    0 => 'mixed',
+    -2 => 'none',
+  ),
+  'grpc\\servercredentials::createssl' => 
+  array (
+    0 => 'mixed',
+    -2 => 'none',
+    'pem_root_certs' => 'mixed',
+    'pem_private_key' => 'mixed',
+    'pem_cert_chain' => 'mixed',
+  ),
+  'grpc\\timeval::__construct' => 
+  array (
+    0 => 'void',
+    -2 => 'none',
+    'microseconds' => 'mixed',
+  ),
+  'grpc\\timeval::add' => 
+  array (
+    0 => 'mixed',
+    -2 => 'none',
+    'timeval' => 'mixed',
+  ),
+  'grpc\\timeval::compare' => 
+  array (
+    0 => 'mixed',
+    -2 => 'none',
+    'a_timeval' => 'mixed',
+    'b_timeval' => 'mixed',
+  ),
+  'grpc\\timeval::inffuture' => 
+  array (
+    0 => 'mixed',
+    -2 => 'none',
+  ),
+  'grpc\\timeval::infpast' => 
+  array (
+    0 => 'mixed',
+    -2 => 'none',
+  ),
+  'grpc\\timeval::now' => 
+  array (
+    0 => 'mixed',
+    -2 => 'none',
+  ),
+  'grpc\\timeval::similar' => 
+  array (
+    0 => 'mixed',
+    -2 => 'none',
+    'a_timeval' => 'mixed',
+    'b_timeval' => 'mixed',
+    'threshold_timeval' => 'mixed',
+  ),
+  'grpc\\timeval::sleepuntil' => 
+  array (
+    0 => 'mixed',
+    -2 => 'none',
+  ),
+  'grpc\\timeval::subtract' => 
+  array (
+    0 => 'mixed',
+    -2 => 'none',
+    'timeval' => 'mixed',
+  ),
+  'grpc\\timeval::zero' => 
+  array (
+    0 => 'mixed',
+    -2 => 'none',
+  ),
   'gzclose' => 
   array (
     -1 => 'bool',

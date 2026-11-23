@@ -8551,7 +8551,7 @@ return array (
   'enchant_broker_free_dict' => 
   array (
     0 => 'bool',
-    'dictionary' => 'EnchantBroker',
+    'dictionary' => 'EnchantDictionary',
   ),
   'enchant_broker_get_dict_path' => 
   array (
@@ -59063,6 +59063,10 @@ return array (
   array (
     0 => 'bool',
     'stream' => 'resource',
+  ),
+  'stream_last_errors' => 
+  array (
+    0 => 'list<StreamError>',
   ),
   'stream_notification_callback' => 
   array (
