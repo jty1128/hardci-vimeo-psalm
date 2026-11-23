@@ -124,6 +124,7 @@ use Psalm\Type\Union;
 use UnexpectedValueException;
 
 use function array_all;
+use function array_keys;
 use function array_map;
 use function array_push;
 use function assert;
@@ -244,6 +245,17 @@ final class AssertionFinder
                 } else {
                     $if_types[$var_name] = [[new Truthy()]];
                 }
+            } elseif (($conditional->var instanceof PhpParser\Node\Expr\List_
+                    || $conditional->var instanceof PhpParser\Node\Expr\Array_)
+                && $source instanceof StatementsAnalyzer
+                && ($value_type = $source->node_data->getType($conditional->expr))
+            ) {
+                $if_types = self::getDestructuringAssertions(
+                    $conditional->var,
+                    $value_type,
+                    $this_class_name,
+                    $source,
+                );
             }
 
             return $if_types ? [$if_types] : [];
@@ -918,7 +930,7 @@ final class AssertionFinder
                 $if_types[$first_var_name] = [[new IsType(new TCallableString())]];
             }
         } elseif ($function_id === 'extension_loaded') {
-            // see getCheckedExtension()
+            // see getCheckedExtensions()
         } elseif ($function_id === 'method_exists'
             && isset($expr->getArgs()[1])
             && $expr->getArgs()[1]->value instanceof PhpParser\Node\Scalar\String_
@@ -1005,8 +1017,7 @@ final class AssertionFinder
             $if_types[Context::PHP_SYMBOL_GUARD_VAR_ID] = [[$native_symbol_guard]];
         }
 
-        $checked_extension = self::getCheckedExtension($expr, $function_id);
-        if ($checked_extension !== null) {
+        foreach (self::getCheckedExtensions($expr, $function_id) as $checked_extension) {
             $if_types[Context::getExtensionVarId($checked_extension)] = [[new IsType(new TTrue())]];
         }
 
@@ -1014,35 +1025,37 @@ final class AssertionFinder
     }
 
     /**
-     * The extension an `extension_loaded()` call checks, or the extension of the builtin function or class a
+     * The extension an `extension_loaded()` call checks, or the extensions of the builtin function or class a
      * `function_exists()`, `class_exists()`, `interface_exists()` or `enum_exists()` call checks
+     *
+     * @return list<string>
      */
-    private static function getCheckedExtension(
+    private static function getCheckedExtensions(
         PhpParser\Node\Expr\FuncCall $expr,
         ?string $function_id,
-    ): ?string {
+    ): array {
         $first_arg = $expr->isFirstClassCallable() ? null : ($expr->getArgs()[0] ?? null);
         if ($first_arg === null) {
-            return null;
+            return [];
         }
 
         if ($function_id === 'extension_loaded') {
-            return $first_arg->value instanceof PhpParser\Node\Scalar\String_ ? $first_arg->value->value : null;
+            return $first_arg->value instanceof PhpParser\Node\Scalar\String_ ? [$first_arg->value->value] : [];
         }
 
         if ($function_id === 'function_exists') {
             return $first_arg->value instanceof PhpParser\Node\Scalar\String_
-                ? InternalCallMapHandler::getExtension($first_arg->value->value, false)
-                : null;
+                ? array_keys(InternalCallMapHandler::getExtensions($first_arg->value->value, false))
+                : [];
         }
 
         if (in_array($function_id, ['class_exists', 'interface_exists', 'enum_exists'], true)) {
             $class = self::getLiteralClassName($first_arg->value);
 
-            return $class !== null ? InternalCallMapHandler::getExtension($class, true) : null;
+            return $class !== null ? array_keys(InternalCallMapHandler::getExtensions($class, true)) : [];
         }
 
-        return null;
+        return [];
     }
 
     /**
@@ -1237,6 +1250,65 @@ final class AssertionFinder
                 );
             }
         }
+    }
+
+    /**
+     * What a destructuring a condition assigns says of the variables when it is truthy. A null or false value, which
+     * gives each variable null, is not truthy, so a variable whose item each array the value may be surely has, and
+     * not as null, is then not null.
+     *
+     * @param PhpParser\Node\Expr\List_|PhpParser\Node\Expr\Array_ $target
+     * @return array<string, non-empty-list<non-empty-list<Assertion>>>
+     */
+    private static function getDestructuringAssertions(
+        PhpParser\Node\Expr $target,
+        Union $value_type,
+        ?string $this_class_name,
+        StatementsAnalyzer $source,
+    ): array {
+        $array_types = [];
+        $may_be_null = false;
+
+        foreach ($value_type->getAtomicTypes() as $atomic_type) {
+            if ($atomic_type instanceof TNull || $atomic_type instanceof TFalse) {
+                $may_be_null = true;
+            } elseif ($atomic_type instanceof TKeyedArray) {
+                $array_types[] = $atomic_type;
+            } else {
+                return [];
+            }
+        }
+
+        if (!$may_be_null || !$array_types) {
+            return [];
+        }
+
+        $if_types = [];
+
+        foreach ($target->items as $offset => $item) {
+            if ($item === null
+                || ($offset_value = AssignmentAnalyzer::getDestructuredOffsetValue($item, $offset)) === null
+                || ($var_id = ExpressionIdentifier::getExtendedVarId($item->value, $this_class_name, $source)) === null
+            ) {
+                continue;
+            }
+
+            foreach ($array_types as $array_type) {
+                $item_type = $array_type->properties[$offset_value] ?? null;
+
+                if ($item_type === null
+                    || $item_type->possibly_undefined
+                    || $item_type->isNullable()
+                    || $item_type->hasMixed()
+                ) {
+                    continue 2;
+                }
+            }
+
+            $if_types[$var_id] = [[new IsNotType(new TNull())]];
+        }
+
+        return $if_types;
     }
 
     /**
