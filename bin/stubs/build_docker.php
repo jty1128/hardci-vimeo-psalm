@@ -62,8 +62,9 @@ const INCLUDES = [
 const EXCLUDES = [
     // php-zmq does not build on PHP 8.5 (it calls zend_exception_get_default(), removed in 8.5).
     '8.5' => ['zmq'],
-    // php-zmq still calls zend_exception_get_default(); install-php-extensions doesn't support imap and pspell on 8.6
-    '8.6' => ['zmq', 'imap', 'pspell'],
+    // php-zmq still calls zend_exception_get_default(), grpc 1.85.4 doesn't compile against 8.6, and
+    // install-php-extensions doesn't support imap and pspell on 8.6
+    '8.6' => ['zmq', 'grpc', 'imap', 'pspell'],
 ];
 
 /** Extension versions pinned for specific versions, by base extension name. */
