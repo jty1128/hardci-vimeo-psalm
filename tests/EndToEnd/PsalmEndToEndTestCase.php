@@ -47,8 +47,9 @@ abstract class PsalmEndToEndTestCase extends TestCase
     #[Override]
     public static function setUpBeforeClass(): void
     {
-        self::$tmpDir = tempnam(sys_get_temp_dir(), 'PsalmEndToEndTest_');
-        assert(self::$tmpDir !== false);
+        $tmpDir = tempnam(sys_get_temp_dir(), 'PsalmEndToEndTest_');
+        assert($tmpDir !== false);
+        self::$tmpDir = $tmpDir;
         unlink(self::$tmpDir);
         mkdir(self::$tmpDir);
 
