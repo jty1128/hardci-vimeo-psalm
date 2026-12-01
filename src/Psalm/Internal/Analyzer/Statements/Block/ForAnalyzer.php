@@ -11,6 +11,7 @@ use Psalm\Internal\Analyzer\StatementsAnalyzer;
 
 use function array_merge;
 use function array_slice;
+use function array_values;
 use function count;
 use function is_string;
 
@@ -67,7 +68,7 @@ final class ForAnalyzer
             $while_true,
             $init_var_types,
             $assigned_var_ids,
-            [...array_slice($stmt->cond, 0, -1), ...$and_operands],
+            array_values([...array_slice($stmt->cond, 0, -1), ...$and_operands]),
             $stmt->loop,
         ) === false) {
             return false;
