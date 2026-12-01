@@ -21,6 +21,7 @@ function internalNormalizeCallMap(array|string $callMap, string|int $key = 0): a
     $new = [];
 
     $value = null;
+    /** @var array|string $value */
     foreach ($callMap as $key => $value) {
         $new[is_string($key) && is_array($value) ? strtolower($key) : $key] = internalNormalizeCallMap($value, $key);
     }
