@@ -379,11 +379,6 @@
       <code><![CDATA[$source_pos = strpos($source, '*')]]></code>
     </RiskyTruthyFalsyComparison>
   </file>
-  <file src="src/Psalm/Internal/Analyzer/Statements/Block/ForAnalyzer.php">
-    <ArgumentTypeCoercion>
-      <code><![CDATA[$stmt->cond]]></code>
-    </ArgumentTypeCoercion>
-  </file>
   <file src="src/Psalm/Internal/Analyzer/Statements/Block/ForeachAnalyzer.php">
     <ComplexMethod>
       <code><![CDATA[checkIteratorType]]></code>
