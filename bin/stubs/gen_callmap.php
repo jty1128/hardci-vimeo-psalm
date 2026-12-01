@@ -10,6 +10,12 @@ use Psalm\Internal\Stubs\CallMapVersionFilter;
 use Psalm\Tests\TestConfig;
 use Webmozart\Assert\Assert;
 
+use function Psalm\Internal\Stubs\assertEntryParameters;
+use function Psalm\Internal\Stubs\normalizeCallMap;
+use function Psalm\Internal\Stubs\normalizeParameters;
+use function Psalm\Internal\Stubs\writeCallMap;
+use function Psalm\Internal\Stubs\writeCallMapIntroductions;
+
 ini_set('memory_limit', '1024M');
 
 require __DIR__ . '/../../vendor/autoload.php';

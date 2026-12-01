@@ -2,6 +2,9 @@
 
 declare(strict_types=1);
 
+namespace Psalm\Internal\Stubs;
+
+use PhpParser\Node;
 use PhpParser\Node\Stmt\Class_;
 use PhpParser\Node\Stmt\Namespace_;
 use Psalm\Internal\Analyzer\ProjectAnalyzer;
@@ -9,6 +12,10 @@ use Psalm\Internal\Type\Comparator\UnionTypeComparator;
 use Psalm\Type;
 use Psalm\Type\Atomic\TNull;
 
+/**
+ * @param array<array-key, array|string>|string $callMap
+ * @return array<array-key, array|string>|string
+ */
 function internalNormalizeCallMap(array|string $callMap, string|int $key = 0): array|string
 {
     if (is_string($callMap)) {
@@ -22,6 +29,8 @@ function internalNormalizeCallMap(array|string $callMap, string|int $key = 0): a
 
     $value = null;
     foreach ($callMap as $key => $value) {
+        /** @var array<array-key, array|string>|string $value */
+        $value = $value;
         $new[is_string($key) && is_array($value) ? strtolower($key) : $key] = internalNormalizeCallMap($value, $key);
     }
     if (is_array($value) && $key !== 'old' && $key !== 'new') {
@@ -31,13 +40,19 @@ function internalNormalizeCallMap(array|string $callMap, string|int $key = 0): a
     return $new;
 }
 
-function normalizeCallMap(array $callMap): array
+/**
+ * @param array<array-key, array|string>|string $callMap
+ * @return array<array-key, array|string>|string
+ */
+function normalizeCallMap(array|string $callMap): array|string
 {
     return internalNormalizeCallMap($callMap);
 }
 
 /**
- * @return array<string, array{byRef: bool, refMode: 'rw'|'w'|'r', variadic: bool, optional: bool, type: string}>
+ * @param array<string|int, string> $parameters
+ * @return array<string, array{byRef: bool, name?: string, refMode: 'rw'|'w'|'r', variadic: bool, optional: bool, type: string}>
+ * @psalm-pure
  */
 function normalizeParameters(string $func, array $parameters): array
 {
@@ -45,7 +60,7 @@ function normalizeParameters(string $func, array $parameters): array
     /**
      * Parse the parameter names from the map.
      *
-     * @var array<string, array{byRef: bool, refMode: 'rw'|'w'|'r', variadic: bool, optional: bool, type: string}>
+     * @var array<string, array{byRef: bool, name?: string, refMode: 'rw'|'w'|'r', variadic: bool, optional: bool, type: string}>
      */
     $normalizedEntries = [];
     
@@ -55,7 +70,7 @@ function normalizeParameters(string $func, array $parameters): array
         }
         $normalizedKey = $key;
         /**
-         * @var array{byRef: bool, refMode: 'rw'|'w'|'r', variadic: bool, optional: bool, type: string} $normalizedEntry
+         * @var array{byRef: bool, name?: string, refMode: 'rw'|'w'|'r', variadic: bool, optional: bool, type: string} $normalizedEntry
          */
         $normalizedEntry = [
             'variadic' => false,
@@ -108,8 +123,8 @@ function normalizeParameters(string $func, array $parameters): array
 }
     
 /**
- * @param array<string|int, string> $baseParameters
- * @param array<string|int, string> $customParameters
+ * @param non-empty-array<string|int, string> $baseParameters
+ * @param non-empty-array<string|int, string> $customParameters
  * @return array<string|int, string>
  */
 function assertEntryParameters(string $func, array $baseParameters, array $customParameters): array
@@ -117,13 +132,14 @@ function assertEntryParameters(string $func, array $baseParameters, array $custo
     if ($func === 'max' || $func === 'min') {
         return $customParameters;
     }
-    $denormalized = [assertTypeValidity($baseParameters[0], $customParameters[0], "Return $func")];
+    $denormalized = [assertTypeValidity($baseParameters[0] ?? "", $customParameters[0] ?? "", "Return $func")];
 
     $baseParameters = normalizeParameters($func, $baseParameters);
     $customParameters = normalizeParameters($func, $customParameters);
 
     $customParametersByVal = array_values($customParameters);
 
+    /** @var array<int|string, array{byRef: bool, name?: string, refMode: 'rw'|'w'|'r', variadic: bool, optional: bool, type: string}> $final */
     $final = [];
     $idx = 0;
     foreach ($baseParameters as $name => $parameter) {
@@ -139,7 +155,7 @@ function assertEntryParameters(string $func, array $baseParameters, array $custo
         }
         $positional = $customParametersByVal[$idx] ?? null;
         // a name reflection lacks renames the parameter at this position, so a later one may share this name
-        if ($positional !== null && !isset($baseParameters[$positional['name']])) {
+        if ($positional !== null && !isset($baseParameters[$positional['name'] ?? ""])) {
             $final[$name] = assertParameter($func, $name, $positional, $parameter);
         } elseif (isset($customParameters[$name])) {
             $final[$name] = assertParameter($func, $name, $customParameters[$name], $parameter);
@@ -190,6 +206,14 @@ function assertEntryParameters(string $func, array $baseParameters, array $custo
  *      optional: bool,
  *      type: string
  * } $base
+ * @return array{
+ *      byRef: bool,
+ *      name?: string,
+ *      refMode: 'rw'|'w'|'r',
+ *      variadic: bool,
+ *      optional: bool,
+ *      type: string
+ * }
  */
 function assertParameter(string $func, string $paramName, array $custom, array $base): array
 {
@@ -204,7 +228,7 @@ function assertParameter(string $func, string $paramName, array $custom, array $
     return $custom;
 }
 
-function assertTypeValidity(string $base, string $custom, string $msgPrefix): string
+function assertTypeValidity(string $base, string $custom, string $_msgPrefix): string
 {
     $expectedType = Type::parseString($base);
     $callMapType = Type::parseString($custom === '' ? $base : $custom);
@@ -224,7 +248,7 @@ function assertTypeValidity(string $base, string $custom, string $msgPrefix): st
             $custom = $expectedType->getId(true);
             $callMapType = $expectedType;
         }
-    } catch (Throwable) {
+    } catch (\Throwable) {
     }
     
     if ($expectedType->hasMixed()) {
@@ -241,6 +265,9 @@ function assertTypeValidity(string $base, string $custom, string $msgPrefix): st
     return $callMapType->getId(true);
 }
 
+/**
+ * @param array<string, array<int|string, string>> $callMap
+ */
 function writeCallMap(string $file, array $callMap): void
 {
     foreach ($callMap as &$entry) {
@@ -270,7 +297,7 @@ function writeCallMapIntroductions(string $file, array $callMaps): void
             continue;
         }
         foreach ($callMap as $key => $_) {
-            if (!isset($callMaps[$oldest][$key])) {
+            if ($oldest !== null && !isset($callMaps[$oldest][$key])) {
                 $introductions[$key] ??= $version;
             }
         }
@@ -288,6 +315,7 @@ return '.var_export($introductions, true).';');
  * @param array<K, V> $a
  * @param array<K, V> $b
  * @return array<K, V>
+ * @psalm-pure
  */
 function get_changed_functions(array $a, array $b): array
 {
@@ -302,12 +330,19 @@ function get_changed_functions(array $a, array $b): array
     return $changed_functions;
 }
 
+/**
+ * @param array<array-key, Node> $statements
+ * @return array<string, true>
+ * @psalm-capabilities read-props
+ */
 function extractClassesFromStatements(array $statements): array
 {
     $classes = [];
     foreach ($statements as $statement) {
         if ($statement instanceof Class_) {
-            $classes[strtolower($statement->namespacedName->toString())] = true;
+            if ($statement->namespacedName !== null) {
+                $classes[strtolower($statement->namespacedName->toString())] = true;
+            }
         }
         if ($statement instanceof Namespace_) {
             $classes += extractClassesFromStatements($statement->stmts);
@@ -317,12 +352,21 @@ function extractClassesFromStatements(array $statements): array
     return $classes;
 }
 
+/**
+ * @param array<array-key, array|string> $array
+ * @psalm-pure
+ */
 function serializeArray(array $array, string $prefix): string
 {
-    uksort($array, fn(string $first, string $second): int => strtolower($first) <=> strtolower($second));
+    uksort(
+        $array,
+        fn(int|string $first, int|string $second): int => strtolower((string) $first) <=> strtolower((string) $second),
+    );
     $result = "[\n";
     $localPrefix = $prefix . '    ';
     foreach ($array as $key => $value) {
+        /** @var array<array-key, array|string>|string $value */
+        $value = $value;
         $result .= $localPrefix . var_export((string) $key, true) . ' => ' .
             (is_array($value)
             ? serializeArray($value, $localPrefix)
